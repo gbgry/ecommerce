@@ -1,9 +1,9 @@
 import { User } from "../models/userModel.js";
+import bcrypt from "bcryptjs";
 
 export const register = async (req, res) => {
   try {
-    const { firstName: firstNameRaw, lastName, email, password } = req.body;
-    const firstName = req.body.firstname || firstNameRaw;
+    const { firstName, lastName, email, password } = req.body;
     if (!firstName || !lastName || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -17,16 +17,18 @@ export const register = async (req, res) => {
         message: "User already exists",
       });
     }
+    const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await User.create({
       firstName,
       lastName,
       email,
-      password,
+      password: hashedPassword,
     });
     await newUser.save();
     return res.status(201).json({
       success: true,
       message: "User registered successfully",
+      user: newUser,
     });
   } catch (error) {
     return res.status(500).json({
@@ -35,3 +37,47 @@ export const register = async (req, res) => {
     });
   }
 };
+
+
+
+
+// import { User } from "../models/userModel.js";
+// import bcrypt from "bcryptjs";
+
+// export const register = async (req, res) => {
+//   try {
+//     const { firstName, lastName, email, password } = req.body;
+//     if (!firstName || !lastName || !email || !password) {
+//       res.status(400).json({
+//         sucess: false,
+//         message: "All fields are required",
+//       });
+//     }
+//     const user = await User.findOne({ email });
+//     if (user) {
+//       res.status(400).json({
+//         success: false,
+//         message: "User already exists",
+//       });
+//     }
+//     const hashedPassword = await bcrypt.hash(password, 10);
+//     const newUser = await User.create({
+//       firstName,
+//       lastName,
+//       email,
+//       password: hashedPassword,
+//     });
+//     await newUser.save();
+//     return res.status(201).json({
+//       sucess: true,
+//       message: "User registered successfully",
+//       user: newUser,
+//     });
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// };
+
