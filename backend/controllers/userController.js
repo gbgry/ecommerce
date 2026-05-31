@@ -2,16 +2,17 @@ import { User } from "../models/userModel.js";
 
 export const register = async (req, res) => {
   try {
-    const { firstName, lastName, email, password } = req.body;
+    const { firstName: firstNameRaw, lastName, email, password } = req.body;
+    const firstName = req.body.firstname || firstNameRaw;
     if (!firstName || !lastName || !email || !password) {
-      res.status(400).json({
-        sucess: false,
+      return res.status(400).json({
+        success: false,
         message: "All fields are required",
       });
     }
     const user = await User.findOne({ email });
     if (user) {
-      res.status(400).json({
+      return res.status(400).json({
         success: false,
         message: "User already exists",
       });
@@ -24,11 +25,11 @@ export const register = async (req, res) => {
     });
     await newUser.save();
     return res.status(201).json({
-      sucess: true,
+      success: true,
       message: "User registered successfully",
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message,
     });
