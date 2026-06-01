@@ -1,11 +1,6 @@
 import nodemailer from "nodemailer";
 import "dotenv/config";
 
-// Filename - tokenSender.js
-
-// const nodemailer = require('nodemailer');
-// const jwt = require('jsonwebtoken');
-
 export const verifyEmail = (token, email) => {
   const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -16,24 +11,22 @@ export const verifyEmail = (token, email) => {
   });
 
   const mailConfigurations = {
-    // It should be a string of sender/server email
     from: process.env.MAIL_USER,
     to: email,
-
-    // Subject of Email
-    subject: 'Email Verification',
-
-    // This would be the text of email body
+    subject: "Email Verification",
     text: `Hi! There, You have recently visited 
            our website and entered your email.
            Please follow the given link to verify your email
            http://localhost:3000/verify/${token} 
            Thanks`,
   };
-};
 
-transporter.sendMail(mailConfigurations, function (error, info) {
-  if (error) throw Error(error);
-  console.log("Email Sent Successfully");
-  console.log(info);
-});
+  transporter.sendMail(mailConfigurations, (error, info) => {
+    if (error) {
+      console.log("Email sending failed:", error.message);
+      return;
+    }
+    console.log("Email Sent Successfully");
+    console.log(info);
+  });
+};
